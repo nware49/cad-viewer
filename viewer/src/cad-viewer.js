@@ -284,7 +284,16 @@ class CadViewer extends HTMLElement {
 
   _ensure() {
     if (this._started) return; this._started = true;
-    const r = (this._renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
+    let r;
+    try {
+      r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    } catch (e) {
+      this._status.textContent = 'This browser could not start 3D graphics (WebGL is off or unavailable).';
+      this._$('.dock').style.display = 'none'; this._hint.style.display = 'none';
+      this.dispatchEvent(new CustomEvent('error', { detail: { reason: 'webgl' } }));
+      return;
+    }
+    this._renderer = r;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.localClippingEnabled = true;
