@@ -1,0 +1,99 @@
+# Reusable workflow: turn the SolidWorks files in the calling repository into a
+# 3D-viewer website on GitHub Pages. Call it from a CAD repo with the file in
+# templates/cad-web.yml; see README.md.
+name: Publish CAD web views
+
+on:
+  workflow_call:
+    inputs:
+      source-dir:
+        description: Folder (in the calling repo) to search for .SLDASM / .SLDPRT files
+        type: string
+        default: "."
+      title:
+        description: "Site title (default: the title in cad-web.json, else the repo name)"
+        type: string
+        default: ""
+      compress:
+        description: Shrink models with gltfpack
+        type: boolean
+        default: true
+      deploy:
+        description: "Deploy to GitHub Pages (false: only build the site and upload it as an artifact)"
+        type: boolean
+        default: true
+      viewer-repo:
+        description: Where the converter and viewer come from
+        type: string
+        default: nware49/cad-viewer
+      viewer-ref:
+        type: string
+        default: main
+    outputs:
+      page_url:
+        description: URL of the published site
+        value: ${{ jobs.deploy.outputs.page_url }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out CAD files
+        uses: actions/checkout@v7
+        with:
+          path: project
+          lfs: true
+
+      - name: Check out converter and viewer
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.viewer-repo }}
+          ref: ${{ inputs.viewer-ref }}
+          path: .cad-viewer
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        if: inputs.compress
+        with:
+          node-version: "22"
+
+      - name: Convert models and build the site
+        env:
+          TITLE: ${{ inputs.title }}
+          SRC: project/${{ inputs.source-dir }}
+          COMPRESS: ${{ inputs.compress && '--compress' || '' }}
+        run: |
+          python .cad-viewer/converter/build_site.py "$SRC" _site $COMPRESS \
+            ${TITLE:+--title "$TITLE"} \
+            --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" | tee build.log
+          {
+            echo "### CAD web views"
+            echo '```'
+            cat build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: inputs.deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

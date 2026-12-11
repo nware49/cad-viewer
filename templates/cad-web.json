@@ -1,0 +1,10 @@
+{
+  "title": "Dome Polishing Machine",
+  "description": "Every part and assembly in this repository, in 3D.",
+  "featured": "POlisher Assembly Master",
+  "exclude": ["*Test*"],
+  "colors": {
+    "Moon Legs": "#d4a373",
+    "Motor Mount Deeper": { "color": "#a3b18a", "metallic": 0, "roughness": 0.6 }
+  }
+}

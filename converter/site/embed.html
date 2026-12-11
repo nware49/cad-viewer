@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D model</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #24272d; }
+  cad-viewer { position: fixed; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+</style>
+<script type="module" src="./cad-viewer.min.js"></script>
+</head>
+<body>
+<cad-viewer></cad-viewer>
+<script>
+  // embed.html?model=<slug>  plus optional:
+  //   bg=transparent|%23ffffff  controls=on|off  view=iso|front|top|right  zoom=auto|on|off
+  //   rotate=spin|off  edges=on|off  panel=open  units=mm|in  explode=0..1  label=Text  accent=%232f7df6
+  (function () {
+    var q = new URLSearchParams(location.search), el = document.querySelector('cad-viewer');
+    var slug = (q.get('model') || '').replace(/[^a-z0-9-]/gi, '');
+    var map = { bg: 'background', controls: 'controls', view: 'view', zoom: 'zoom', rotate: 'auto-rotate',
+                edges: 'edges', panel: 'panel', units: 'units', explode: 'explode', label: 'label' };
+    Object.keys(map).forEach(function (k) { if (q.has(k)) el.setAttribute(map[k], q.get(k)); });
+    if (q.get('accent')) el.style.setProperty('--cv-accent', q.get('accent'));
+    var bg = q.get('bg');
+    if (bg && bg !== 'transparent') {
+      document.body.style.background = bg;
+      var m = /^#?([0-9a-f]{6})$/i.exec(bg);
+      if (m) { var n = parseInt(m[1], 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+        if (lum < 0.45) { document.body.style.color = '#eceef1'; el.style.setProperty('--cv-edge', '#0b0c0e'); } }
+    }
+    if (slug) { el.setAttribute('src', 'models/' + slug + '.glb'); document.title = (q.get('label') || slug.replace(/-/g, ' ')) + ' in 3D'; }
+  })();
+</script>
+</body>
+</html>
