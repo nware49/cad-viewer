@@ -1,0 +1,14 @@
+{
+  "name": "cad-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "<cad-viewer> web component: an embeddable 3D viewer for CAD parts and assemblies exported as glTF.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/cad-viewer.js --bundle --format=esm --minify --legal-comments=none --target=es2020 --outfile=dist/cad-viewer.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

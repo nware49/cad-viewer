@@ -1,0 +1,32 @@
+# Copy this file into a CAD repository as .github/workflows/cad-web.yml
+# Then: repo Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# Every push that changes a SolidWorks file rebuilds the site at
+#   https://<owner>.github.io/<repo>/
+name: CAD web views
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.SLDPRT"
+      - "**/*.SLDASM"
+      - "**/*.sldprt"
+      - "**/*.sldasm"
+      - "cad-web.json"
+      - ".github/workflows/cad-web.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cad-web
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    uses: nware49/cad-viewer/.github/workflows/publish.yml@main
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # with:
+    #   source-dir: cad        # only look in this folder
+    #   title: My Project
